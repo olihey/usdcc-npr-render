@@ -34,6 +34,8 @@ add_library(usdcc_npr_core STATIC
     core/overlap.cpp
     core/polygon.cpp
     core/paint.cpp
+    core/paintOver.cpp
+    core/pigments.cpp
     core/pencil.cpp
     core/pixelPalette.cpp
     core/places.cpp

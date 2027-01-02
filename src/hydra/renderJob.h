@@ -152,6 +152,7 @@ private:
     usdcc_npr::RenderStats _stats;
     // What has been said of them, by the thread that renders.
     std::string _leftOutMirrors, _volumeProblem;
+    std::string _paintProblem;
 };
 
 PXR_NAMESPACE_CLOSE_SCOPE

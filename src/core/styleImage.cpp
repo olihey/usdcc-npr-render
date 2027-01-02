@@ -64,6 +64,11 @@ float displayOfLinear(float linear)
 
 }  // namespace
 
+float linearOfDisplay(float display)
+{
+    return display <= 0.04045f ? display / 12.92f : std::pow((display + 0.055f) / 1.055f, 2.4f);
+}
+
 std::vector<float> resizeRgba(const std::vector<float>& rgba, int width, int height, int toWidth, int toHeight)
 {
     if (width == toWidth && height == toHeight)

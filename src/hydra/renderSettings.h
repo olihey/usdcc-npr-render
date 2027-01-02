@@ -24,6 +24,11 @@ PXR_NAMESPACE_OPEN_SCOPE
     ((preview, "npr:preview"))               \
     ((previewTolerance, "npr:preview:curveTolerance")) \
     ((roughAfter, "npr:paint:roughAfter")) \
+    ((paintUnfinished, "npr:paint:unfinished")) \
+    ((paintFocus, "npr:paint:focus"))       \
+    ((paintOverImage, "npr:paintOver:image")) \
+    ((paintOverKey, "npr:paintOver:key"))  \
+    ((paintOverWriteKey, "npr:paintOver:writeKey")) \
     ((pickSurfaces, "npr:pickSurfaces"))     \
     ((mirrors, "npr:reflection:mirrors"))    \
     ((throughFade, "npr:through:fade"))      \

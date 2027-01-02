@@ -145,6 +145,22 @@ std::optional<T> ReadWord(SdfPath const& id, TfToken const& name, VtValue const&
     return std::nullopt;
 }
 
+// A few colors. More than there may be are left out, and with one that is none nobody has said anything.
+std::optional<std::vector<GfVec3f>> ReadColors(SdfPath const& id, TfToken const& name, VtValue const& value)
+{
+    const std::optional<VtVec3fArray> colors = Read<VtVec3fArray>(value);
+    if (!colors)
+        return std::nullopt;
+    if (colors->size() > usdcc_npr::kMostMarkColors)
+        TF_WARN("usdcc NPR: <%s> has %zu npr:%s, and the first %zu are used", id.GetText(), colors->size(), name.GetText(),
+                usdcc_npr::kMostMarkColors);
+    const auto last = colors->cbegin() + std::min(colors->size(), usdcc_npr::kMostMarkColors);
+    if (std::all_of(colors->cbegin(), last, [](GfVec3f const& c) { return std::isfinite(c.GetLengthSq()); }))
+        return std::vector<GfVec3f>(colors->cbegin(), last);
+    TF_WARN("usdcc NPR: npr:%s of <%s> has something that is no color", name.GetText(), id.GetText());
+    return std::nullopt;
+}
+
 usdcc_npr::MarkEdits ReadMarks(SdfPath const& id, std::function<VtValue(TfToken const&)> const& get)
 {
     usdcc_npr::MarkEdits marks;
@@ -193,17 +209,15 @@ usdcc_npr::MarkEdits ReadMarks(SdfPath const& id, std::function<VtValue(TfToken 
         marks.shadow = std::clamp(*shadow, 0.0f, usdcc_npr::kMostPaperShadow);
     if (const std::optional<float> curl = Read<float>(get(HdUsdccNprMarksTokens->marksCurl)); curl && std::isfinite(*curl))
         marks.curl = std::clamp(*curl, 0.0f, 1.0f);
-    if (const std::optional<VtVec3fArray> colors = Read<VtVec3fArray>(get(HdUsdccNprMarksTokens->marksColors)))
-    {
-        if (colors->size() > usdcc_npr::kMostMarkColors)
-            TF_WARN("usdcc NPR: <%s> has %zu npr:marks:colors, and the first %zu are used", id.GetText(), colors->size(),
-                    usdcc_npr::kMostMarkColors);
-        const auto last = colors->cbegin() + std::min(colors->size(), usdcc_npr::kMostMarkColors);
-        if (std::all_of(colors->cbegin(), last, [](GfVec3f const& c) { return std::isfinite(c.GetLengthSq()); }))
-            marks.colors.emplace(colors->cbegin(), last);
-        else
-            TF_WARN("usdcc NPR: npr:marks:colors of <%s> has something that is no color", id.GetText());
-    }
+    marks.colors = ReadColors(id, HdUsdccNprMarksTokens->marksColors, get(HdUsdccNprMarksTokens->marksColors));
+    marks.pigments = ReadColors(id, HdUsdccNprMarksTokens->marksPigments, get(HdUsdccNprMarksTokens->marksPigments));
+    marks.brush = ReadWord<usdcc_npr::PaintBrush>(id, HdUsdccNprMarksTokens->marksBrush, get(HdUsdccNprMarksTokens->marksBrush),
+                                                  {{HdUsdccNprMarksTokens->strokes, usdcc_npr::PaintBrush::kStrokes},
+                                                   {HdUsdccNprMarksTokens->touches, usdcc_npr::PaintBrush::kTouches},
+                                                   {HdUsdccNprMarksTokens->knife, usdcc_npr::PaintBrush::kKnife}});
+    if (const std::optional<float> variety = Read<float>(get(HdUsdccNprMarksTokens->marksVariety));
+        variety && std::isfinite(*variety))
+        marks.variety = std::clamp(*variety, 0.0f, usdcc_npr::kMostMarkVariety);
     return marks;
 }
 

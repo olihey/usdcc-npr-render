@@ -125,12 +125,15 @@ SURFACE_MARKS_ALONG, SURFACE_MARKS_DETAIL = "npr:marks:along", "npr:marks:detail
 SURFACE_MARKS_COLORS = "npr:marks:colors"
 SURFACE_MARKS_SHEETS, SURFACE_MARKS_SHADOW = "npr:marks:sheets", "npr:marks:shadow"
 SURFACE_MARKS_CURL = "npr:marks:curl"
+SURFACE_MARKS_BRUSH, SURFACE_MARKS_VARIETY = "npr:marks:brush", "npr:marks:variety"
+SURFACE_MARKS_PIGMENTS = "npr:marks:pigments"
 SURFACE_WORDS = {
     SURFACE_MARKS: (("none", "None"), ("engraving", "Engraved lines"), ("hatching", "Hatching"), ("dots", "Dots"),
                     ("paint", "Paint"), ("paper", "Cut paper")),
     SURFACE_MARKS_PATTERN: (("plain", "Plain"), ("crossed", "Crossed")),
     SURFACE_MARKS_TONE: (("shadow", "The shadow"), ("light", "The light")),
     SURFACE_MARKS_ALONG: (("planes", "Planes"), ("curvature", "Around the form"), ("across", "Along the form")),
+    SURFACE_MARKS_BRUSH: (("strokes", "Strokes"), ("touches", "Touches of pure color"), ("knife", "Palette knife")),
 }
 SURFACE_FIELDS = {
     SURFACE_MARKS: (Sdf.ValueTypeNames.Token, "none"),
@@ -144,6 +147,9 @@ SURFACE_FIELDS = {
     SURFACE_MARKS_MATERIAL: (Sdf.ValueTypeNames.Float, 0.5),
     SURFACE_MARKS_DETAIL: (Sdf.ValueTypeNames.Float, 0.5),
     SURFACE_MARKS_COLORS: (Sdf.ValueTypeNames.Color3fArray, []),
+    SURFACE_MARKS_BRUSH: (Sdf.ValueTypeNames.Token, "strokes"),
+    SURFACE_MARKS_VARIETY: (Sdf.ValueTypeNames.Float, 1.0),
+    SURFACE_MARKS_PIGMENTS: (Sdf.ValueTypeNames.Color3fArray, []),
     SURFACE_MARKS_SHEETS: (Sdf.ValueTypeNames.Int, 3),
     SURFACE_MARKS_SHADOW: (Sdf.ValueTypeNames.Float, 6.0),
     SURFACE_MARKS_CURL: (Sdf.ValueTypeNames.Float, 0.3),

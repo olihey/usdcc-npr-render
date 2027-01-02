@@ -82,6 +82,7 @@ struct Oil
     float gloss = 0.15f;    // how much it shines
     float mix = 0.0f;       // how much of a second color is on the brush, not mixed through
     pxr::GfVec3f mixColor = pxr::GfVec3f(1.0f);  // linear
+    bool isKnife = false;   // spread with a palette knife, which has no hairs. Only strokes that fill a surface are
 };
 
 // Pigment in water. The paint's color is the one of an even wash of it on white paper, and its opacity is how
@@ -241,11 +242,22 @@ enum class MarksAlong
     kAcross,     // at a right angle to that, and so along the limb
 };
 
+// What paint is laid on a surface with.
+enum class PaintBrush
+{
+    kStrokes,  // a brush that is drawn along the form
+    kTouches,  // the tip of a small brush: each touch is a purer color than the one that all of them make for the eye
+    kKnife,    // a palette knife: broad straight slabs with a ridge where it is lifted
+};
+
 // How much a dark material counts for marks if nobody says it.
 inline constexpr float kUsualMarkMaterial = 0.5f;
 
 // How much the smaller brushes do in paint, if nobody says it.
 inline constexpr float kUsualMarkDetail = 0.5f;
+
+// How much one stroke of paint differs from the next in its color, and the most of that.
+inline constexpr float kUsualMarkVariety = 1.0f, kMostMarkVariety = 2.0f;
 
 // The most colors that paint can have from shadow to light.
 inline constexpr size_t kMostMarkColors = 8;
@@ -273,6 +285,10 @@ struct MarkEdits
     std::optional<float> detail;  // how much the smaller brushes do, from 0 for nothing to 1 for all that they can
     // Of paint, from shadow to light, in place of those of the material. None in it is that of the material again.
     std::optional<std::vector<pxr::GfVec3f>> colors;
+    std::optional<PaintBrush> brush;  // of paint
+    std::optional<float> variety;     // of paint: how much one stroke differs from the next in its color. 1 is the usual one
+    // Of paint: what all of its colors are mixed from. None in it is any color again.
+    std::optional<std::vector<pxr::GfVec3f>> pigments;
     // Of cut paper: how many tones, how far a shadow falls in pixels, and how much edges bend up, from 0 to 1.
     std::optional<int> sheets;
     std::optional<float> shadow, curl;

@@ -238,6 +238,18 @@ void HdUsdccNprRenderPass::_Execute(HdRenderPassStateSharedPtr const& renderPass
         return;
     }
     _wasUnread = false;
+    // And for meshes that have not been asked where their points are at rest.
+    const bool isOver = frame.settings.isPaintedOver() || (!isViewport && !frame.settings.writePaintKey.empty());
+    if (isOver != _renderParam->IsRestShown())
+    {
+        _renderParam->SetRestShown(isOver);
+        HdUsdccNprDirtyPlacements(*GetRenderIndex());
+        _sceneVersion = -1;
+        for (HdRenderPassAovBinding const& binding : aovBindings)
+            if (binding.renderBuffer)
+                static_cast<HdUsdccNprRenderBuffer*>(binding.renderBuffer)->SetConverged(false);
+        return;
+    }
     // And for meshes that have been read before a material said which texture coordinates it needs.
     if (_renderParam->TakeMissingCoordinates())
     {

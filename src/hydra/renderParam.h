@@ -66,6 +66,10 @@ public:
     void CountReadMaterial() { ++_readMaterials; }
     int GetReadMaterials() const { return _readMaterials.load(); }
 
+    // Whether all meshes are asked for their points at rest, and not only those with marks or fur: a frame is painted over.
+    void SetRestShown(bool shown) { _restShown = shown; }
+    bool IsRestShown() const { return _restShown.load(); }
+
     // How many volumes have strokes that go with the smoke. Those move with every frame, also if nothing else does.
     void AddCarried(int count) { _carried += count; }
     bool HasCarried() const { return _carried.load() > 0; }
@@ -144,6 +148,7 @@ private:
     std::atomic<int> _sceneVersion{1};
     std::atomic<uint64_t> _sampling{0};
     std::atomic<bool> _materialsShown{false}, _materialsAsked{false};
+    std::atomic<bool> _restShown{false};
     std::atomic<int> _unreadMaterials{0}, _readMaterials{0}, _carried{0};
     std::atomic<int> _frameStyleVersion{0};
     mutable std::mutex _frameStylesMutex;

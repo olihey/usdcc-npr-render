@@ -17,7 +17,7 @@ These come with the renderer, in [styles](styles), and an object asks for one by
 [Wax crayon](#wax-crayon), [Paint](#paint), [Watercolor](#watercolor), [Line and wash](#line-and-wash) and
 [Airbrush](#airbrush) for the others, with the [paper](#paper) that suits them. The picture shows
 [tests/scenes/ink.usda](tests/scenes/ink.usda) with `npr:paper:show`. Seventeen more are for smoke, see [Volumes](#volumes),
-seven have [marks on surfaces](#marks-on-surfaces), four [paint](#paint) them, and three make them [cut paper](#cut-paper).
+seven have [marks on surfaces](#marks-on-surfaces), seven [paint](#paint) them, and three make them [cut paper](#cut-paper).
 
 ## What works
 
@@ -123,6 +123,9 @@ a host has changed from the default wins over the prim. Styles of objects win ov
 | `npr:preview` | false | Draws faster, with coarser curves and no depth of field. See [Preview](#preview) |
 | `npr:preview:curveTolerance` | 3 | Pixels that a curved surface may be off in a preview, if `npr:curveTolerance` does not allow more |
 | `npr:paint:roughAfter` | 80 | Milliseconds that a picture with [paint](#paint) or [cut paper](#cut-paper) may take before a viewport shows a rough one first. 0 is always, and -1 never |
+| `npr:paint:unfinished` | 0 | How much of a picture is left [without paint](#left-unfinished), from 0 to 1 |
+| `npr:paint:focus` | (0.5, 0.5) | Around which place it is finished then: how far across and up it is, from 0 to 1 |
+| `npr:paintOver:image`, `:key`, `:writeKey` | | One [painted frame](#painting-over-a-frame) that the others follow |
 | `npr:pickSurfaces` | true | In a viewport, the depth and the ids are those of the surfaces where there is no line. See [Picking](#picking) |
 | `npr:motion` | `none` | What shows that something moves: `none`, `lines` or `multiples`, and on a prim also `smear`. See [Motion](#motion) |
 | `npr:motion:length`, `:subframes`, `:threshold` and others | | See [Motion](#motion) |
@@ -987,6 +990,9 @@ def Xform "Statue" (
 | `npr:marks:shadow` | 6 | For cut paper: how far a shadow falls, in pixels at the reference height. 0 for none |
 | `npr:marks:curl` | 0.3 | For cut paper: how much edges bend up, from 0 to 1 |
 | `npr:marks:colors` | | For [paint](#paint) and [cut paper](#cut-paper): the colors from shadow to light in place of that of the material, 8 at most. With an empty list it is the material's again |
+| `npr:marks:brush` | `strokes` | For [paint](#paint): `strokes` of a brush, small `touches` of purer colors, or broad slabs from a palette `knife` |
+| `npr:marks:variety` | 1 | For paint: how much the color of one stroke differs from the next, from 0 to 2. For touches it is how pure their colors are |
+| `npr:marks:pigments` | | For paint: what is on the palette, 8 colors at most. All others are mixed from up to three of them. With an empty list there is any color |
 | `npr:marks:shades` | true | Whether the prim throws shadows on what has marks. Turn it off for the dome of a sky |
 
 - Marks are fixed to the object, so they stay where they are when the camera moves. When it gets closer, others come in between.
@@ -1039,8 +1045,8 @@ def Xform "Still life"
 
 ![A ring, a bent tube, a twisted band, a vase, a cloth, an egg and a cube painted: in oil, with the widest brush alone, in chalk, and in flat paint with ink lines](docs/paint.jpg)
 
-Four looks come with the renderer, in [styles/painting.usda](styles/painting.usda): `OilPainting`, `GouachePainting`, `PosterPaint` and
-`TintedDrawing`. Reference one, or pick it [in usdcc](#styles-in-usdcc):
+Seven looks come with the renderer, in [styles/painting.usda](styles/painting.usda): `OilPainting`, `GouachePainting`, `PosterPaint`,
+`TintedDrawing`, and [three more](#touches-knife-and-pigments) with another brush or fewer colors. Reference one, or pick it [in usdcc](#styles-in-usdcc):
 
 ```usda
 def Xform "Still life" (
@@ -1048,7 +1054,7 @@ def Xform "Still life" (
 )
 ```
 
-![A small scene in the four looks: thick oil paint, broad flat strokes, four colors with a dark outline, and flat tones below the lines of a pen](docs/painting.jpg)
+![A small scene in the first four looks: thick oil paint, broad flat strokes, four colors with a dark outline, and flat tones below the lines of a pen](docs/painting.jpg)
 
 `PosterPaint` says four `npr:marks:colors` from shadow to light, which take the place of those of all materials:
 
@@ -1097,6 +1103,61 @@ brushes becomes one color. The ground below, which is all there is in watercolor
 - It takes longer the busier a texture is.
 
 [The plan for it](docs/paint-on-surfaces.md) says how strokes are found.
+
+#### Touches, knife and pigments
+
+![A house, a ball, a tank and a ring: in small touches of pure colors, with a palette knife, mixed from four pigments, and the same left unfinished](docs/paint-looks.jpg)
+
+- `DivisionistPainting` has `npr:marks:brush = "touches"`: small ones, each of one of four hues around the color of the material. Together they
+  are that color, so from far away the picture looks as with any other brush. `npr:marks:detail` does nothing to them.
+- `KnifePainting` has `"knife"`: straight slabs with square ends, scratches in place of hairs, and a ridge where the knife was pushed and lifted.
+- `FourPigments` has four `npr:marks:pigments`: white, ochre, vermilion and black. Colors are mixed as paint is, not as light: a little black
+  darkens much white, and where nothing blue is on the palette, a cool gray stands for blue.
+
+These go with each other, with `npr:marks:colors`, which are mixed from the pigments as well, and with any medium of a style.
+
+#### Left unfinished
+
+`npr:paint:unfinished` on the `RenderSettings` leaves that much of a picture open, around `npr:paint:focus`. Toward the outside the small brushes
+stop first, and then the wide one. What is left is the paper, and the lines of objects that have some, as an underdrawing. So
+give it a [paper](#paper) in the color of bare canvas.
+
+It goes by the picture and not by the objects: they move in and out of the finished part. In tiles that have a projection of their own, each tile
+has its own finished part.
+
+### Painting over a frame
+
+![A painted frame with a star, a face, flowers and stripes, and three frames that follow it](docs/paint-over.jpg)
+
+Paint over one frame of a shot by hand, and the others follow. What you paint on an object stays on it, also while it bends:
+
+```
+python tools/paint_over.py shot.usda --frame 12 --camera /Camera
+```
+
+That makes a folder `shot_paint` with the picture `frame.png`, its key `frame.key` and a stage `over.usda`. Paint over the picture in any program,
+save it in the same size, and render the stage. The stage only adds two settings:
+
+```usda
+def RenderSettings "Settings"
+{
+    asset npr:paintOver:image = @frame.png@
+    asset npr:paintOver:key = @frame.key@
+}
+```
+
+- The painted frame comes back as it was painted.
+- What it does not show is filled with patches of the paint of the same object. Shadows move: where one was there is paint from the light, and where
+  one gets to there is paint from a shadow. Give the [light](#marks-on-surfaces) a direction with `npr:marks:light`, which the key keeps.
+- Choose a frame that shows as much as possible. An object that is not in it stays as it is drawn, with its own look.
+- The painting lies over all lines and marks: those it needs are in it. Where it is clear, the picture is.
+- A mesh that bends needs the same points in the same order in all frames, or a primvar `Pref` or `rest`, as for
+  [marks](#marks-on-surfaces). Motion, hair and smoke in the painted frame are part of what is behind them.
+- Strokes beyond the border of an object do not go along with it.
+- Paint a key again when the model has changed. A file that can't be used gives a warning, and the picture is drawn without it.
+- SVG files have no painting, and a [full-frame style](#full-frame-styles) takes it for lines.
+
+[The plan for it](docs/paint-over.md) says how places are found.
 
 ### Cut paper
 

@@ -19,8 +19,39 @@ constexpr int kFewestHairs = 4, kMostHairs = 14;
 constexpr double kSoft = 0.3;
 // How much of a stroke's paint stands along its borders.
 constexpr double kRidge = 0.55;
+// Of a palette knife: how high the paint stands at the side that it pushes it to, at the other one, and where it is lifted,
+// and how wide these ridges are as parts of its width.
+constexpr double kPushed = 0.7, kOtherSide = 0.12, kLifted = 0.8, kRidgeWidth = 0.05;
 // A stroke of this width stands as high as its paint is thick.
 constexpr double kReliefWidth = 22.0;
+
+// What a knife leaves: an even layer with long scratches, and what it pushes aside.
+Dab knifeAt(const Oil& oil, const BrushPlace& place, const Height& ground, double coverage)
+{
+    const double usual = std::max(place.usual, 1e-3), half = std::max(place.half, 1e-3);
+    const double across = std::clamp(place.side / half, -1.0, 1.0), along = std::max(place.along, 0.0);
+    const double left = std::max(place.length - along, 0.0);
+    const double side = unitOf(place.key, 5u, 11u) < 0.5 ? -across : across;
+    const double scratch = flatNoise(7.0 * across + 11.0, along / (5.0 * usual), place.key + 7u) - 0.5;
+    double thick = 0.8 + 0.5 * double(oil.bristles) * scratch;
+    // It is laid on thickly and scraped thin.
+    thick *= 1.0 - double(oil.runOut) * along / std::max(place.length, 1e-3);
+    thick *= double(oil.load);
+    const double touched = touchedPart(ground, 1.0 - 1.6 * thick, kSoft);
+    const auto ridge = [](double off, double wide) { return std::exp(-(off / wide) * (off / wide)); };
+    const double edges = kPushed * ridge(1.0 - 1.5 * kRidgeWidth - side, kRidgeWidth) +
+                         kOtherSide * ridge(1.0 - 1.5 * kRidgeWidth + side, kRidgeWidth) +
+                         kLifted * ridge(left - 1.5 * kRidgeWidth * usual, kRidgeWidth * usual);
+
+    Dab dab;
+    dab.thick = std::max((thick + double(oil.load) * std::min(edges, 1.4)) * touched * coverage, 0.0);
+    dab.cover = 1.0 - std::exp(-6.0 * dab.thick);
+    // The second color lies in broad bands beside the first.
+    const double second = flatNoise(1.6 * across + 5.0, along / (7.0 * usual), place.key + 4u);
+    dab.mix = std::clamp(double(oil.mix) * ease(std::clamp((second - 0.4) / 0.25, 0.0, 1.0)), 0.0, 1.0);
+    dab.tint = 0.5 * double(oil.bristles) * scratch;
+    return dab;
+}
 
 }  // namespace
 
@@ -38,6 +69,8 @@ GfVec3f litPaint(const GfVec3f& color, float light)
 
 Dab oilAt(const Oil& oil, const BrushPlace& place, const Height& ground, double coverage)
 {
+    if (oil.isKnife)
+        return knifeAt(oil, place, ground, coverage);
     const double usual = std::max(place.usual, 1e-3), half = std::max(place.half, 1e-3);
     const double across = std::clamp(place.side / half, -1.0, 1.0), along = std::max(place.along, 0.0);
     const double bristles = double(oil.bristles);

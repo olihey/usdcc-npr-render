@@ -3,14 +3,17 @@
 #include "core/pixelPalette.h"
 #include "hydra/lineStyle.h"
 
+#include <pxr/base/gf/vec2f.h>
 #include <pxr/base/tf/diagnostic.h>
 #include <pxr/base/tf/stringUtils.h>
 #include <pxr/imaging/hd/sceneIndex.h>
 #include <pxr/imaging/hd/tokens.h>
 #include <pxr/imaging/hd/utils.h>
+#include <pxr/usd/sdf/assetPath.h>
 
 #include <algorithm>
 #include <cmath>
+#include <sstream>
 #include <string>
 
 PXR_NAMESPACE_OPEN_SCOPE
@@ -125,6 +128,42 @@ void ReadNumber(SettingFinder const& finder, TfToken const& key, float low, floa
 {
     if (const float value = finder.find(key, *number); std::isfinite(value))
         *number = std::clamp(value, low, high);
+}
+
+// A place in the picture, or a text with its two numbers as a host has it.
+std::optional<GfVec2f> ReadTwo(VtValue const& value)
+{
+    GfVec2f two(0.0f);
+    if (value.IsHolding<std::string>())
+    {
+        std::string text = value.UncheckedGet<std::string>();
+        if (text.empty())
+            return std::nullopt;
+        std::replace(text.begin(), text.end(), ',', ' ');
+        std::istringstream numbers(text);
+        std::string rest;
+        if (!(numbers >> two[0] >> two[1]) || numbers >> rest)
+        {
+            TF_WARN("usdcc NPR: '%s' is not a place in the picture: how far across and up it is, from 0 to 1", text.c_str());
+            return std::nullopt;
+        }
+    }
+    else if (const VtValue cast = VtValue::Cast<GfVec2f>(value); !cast.IsEmpty())
+        two = cast.UncheckedGet<GfVec2f>();
+    else
+        return std::nullopt;
+    return std::isfinite(two[0]) && std::isfinite(two[1]) ? std::optional<GfVec2f>(two) : std::nullopt;
+}
+
+// The path of a file: a stage has an asset, and a host a text.
+std::string ReadFile(VtValue const& value)
+{
+    if (value.IsHolding<SdfAssetPath>())
+    {
+        SdfAssetPath const& path = value.UncheckedGet<SdfAssetPath>();
+        return path.GetResolvedPath().empty() ? path.GetAssetPath() : path.GetResolvedPath();
+    }
+    return value.GetWithDefault<std::string>();
 }
 
 void ReadColor(SettingFinder const& finder, TfToken const& key, GfVec3f* color)
@@ -290,6 +329,8 @@ const std::string kThrough = "through";
 constexpr int kMostMirrors = 64;
 // The color of usdcc_npr::Paper, as a text.
 const std::string kPaperColor = "0.93 0.92 0.87";
+// The same of Settings::paintFocus.
+const std::string kPaintFocus = "0.5 0.5";
 
 }  // namespace
 
@@ -363,6 +404,13 @@ HdRenderSettingDescriptorList HdUsdccNprSettingDescriptors()
                     VtValue(defaults.previewTolerance)});
     list.push_back({"Rough Paint First (if a picture takes more milliseconds)", HdUsdccNprSettingsTokens->roughAfter,
                     VtValue(defaults.roughAfter)});
+    list.push_back({"Left Unfinished (part of the picture without paint)", HdUsdccNprSettingsTokens->paintUnfinished,
+                    VtValue(defaults.unfinished)});
+    list.push_back({"Finished Around (across and up, from 0 to 1)", HdUsdccNprSettingsTokens->paintFocus, VtValue(kPaintFocus)});
+    list.push_back({"Painted Frame (image file)", HdUsdccNprSettingsTokens->paintOverImage, VtValue(std::string())});
+    list.push_back({"Key of the Painted Frame (file)", HdUsdccNprSettingsTokens->paintOverKey, VtValue(std::string())});
+    list.push_back({"File for the Key of a Frame to Paint Over", HdUsdccNprSettingsTokens->paintOverWriteKey,
+                    VtValue(std::string())});
     // On, unlike in the core: a host's viewport is where someone clicks.
     list.push_back({"Pick Surfaces (in a viewport: ids and depth between the lines too)",
                     HdUsdccNprSettingsTokens->pickSurfaces, VtValue(true)});
@@ -548,6 +596,12 @@ usdcc_npr::Settings HdUsdccNprReadSettings(HdRenderDelegate const& delegate, VtD
         std::max(finder.find(HdUsdccNprSettingsTokens->previewTolerance, settings.previewTolerance), 0.001f);
     settings.svgCuts = finder.find(HdUsdccNprSettingsTokens->svgCuts, settings.svgCuts);
     settings.roughAfter = finder.find(HdUsdccNprSettingsTokens->roughAfter, settings.roughAfter);
+    ReadNumber(finder, HdUsdccNprSettingsTokens->paintUnfinished, 0.0f, 1.0f, &settings.unfinished);
+    if (const std::optional<GfVec2f> focus = ReadTwo(finder.find(HdUsdccNprSettingsTokens->paintFocus)))
+        settings.paintFocus = *focus;
+    settings.paintedImage = ReadFile(finder.find(HdUsdccNprSettingsTokens->paintOverImage));
+    settings.paintedKey = ReadFile(finder.find(HdUsdccNprSettingsTokens->paintOverKey));
+    settings.writePaintKey = ReadFile(finder.find(HdUsdccNprSettingsTokens->paintOverWriteKey));
     settings.pickSurfaces = finder.find(HdUsdccNprSettingsTokens->pickSurfaces, true);
     const TfToken method = finder.find(HdUsdccNprSettingsTokens->visibility, HdUsdccNprSettingsTokens->rounding);
     if (method == HdUsdccNprSettingsTokens->clip)

@@ -402,6 +402,22 @@ bool render(Scene& scene, const Frame& wanted, const std::function<bool()>& canc
         sheet.show = true;
         laySheet(sheet, frame.window, image);
     }
+    if (frame.settings.isPaintedOver())
+    {
+        // It has all the lines that it needs.
+        const std::shared_ptr<const Painting> painting =
+            scene.paintings().find(frame.settings.paintedImage, frame.settings.paintedKey, &stats->paintProblem);
+        if (painting && !layPainting(scene, frame, *painting, cancelled, image))
+            return false;
+        stats->isPainted = stats->isPainted || painting;
+    }
+    if (frame.writesPlaces && !frame.settings.writePaintKey.empty())
+    {
+        PaintKey key;
+        if (!findPaintKey(scene, frame, cancelled, &key))
+            return false;
+        writePaintKey(frame.settings.writePaintKey, key, &stats->paintProblem);
+    }
     liftLines(frame, image);
     if (frame.settings.pickSurfaces)
     {

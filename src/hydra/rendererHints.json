@@ -42,7 +42,7 @@
     },
     {
       "name": "Marks",
-      "keys": ["npr:marks:light"],
+      "keys": ["npr:marks:light", "npr:paint:unfinished", "npr:paint:focus"],
       "expanded": false
     },
     {
@@ -136,6 +136,10 @@
         "npr:style:patchScale"
       ],
       "expanded": false
+    },
+    {
+      "name": "Painted Frame",
+      "keys": ["npr:paintOver:image", "npr:paintOver:key", "npr:paintOver:writeKey"]
     },
     {
       "name": "SVG File",
@@ -363,6 +367,28 @@
       "label": "Preview Curve Tolerance",
       "help": "Only with Preview: pixels of the picture that a curved surface may be off, where Curve Tolerance does not allow more. Larger is faster, most of all close to a character that moves. 1 is finer and slower.",
       "min": 0.001
+    },
+    "npr:paint:unfinished": {
+      "label": "Left Unfinished",
+      "help": "How much of the picture stays without paint. 0: none of it. Further out from where it is finished there are only the widest strokes, and then the bare ground with the lines on it.",
+      "min": 0,
+      "max": 1
+    },
+    "npr:paint:focus": {
+      "label": "Finished Around",
+      "help": "Where a picture that is left unfinished is finished: how far across and up it is, each from 0 to 1."
+    },
+    "npr:paintOver:image": {
+      "label": "Painted Frame",
+      "help": "The picture of one frame that someone has painted over. All other frames follow it. It needs its key."
+    },
+    "npr:paintOver:key": {
+      "label": "Its Key",
+      "help": "What was seen at each pixel of the painted frame. tools/paint_over.py writes it with the picture to paint over."
+    },
+    "npr:paintOver:writeKey": {
+      "label": "File for a Key",
+      "help": "Where the key of a frame goes that is rendered for good. An existing file is replaced."
     },
     "npr:paint:roughAfter": {
       "label": "Rough Paint After",

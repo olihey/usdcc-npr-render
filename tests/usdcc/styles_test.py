@@ -446,8 +446,8 @@ class PresetTest(unittest.TestCase):
     def test_the_presets_that_come_with_the_renderer(self):
         found = styles.presets(STYLES_DIR)
         names = [preset.name for preset in found]
-        self.assertEqual(len(names), 60)
-        self.assertEqual(len(set(names)), 60)
+        self.assertEqual(len(names), 63)
+        self.assertEqual(len(set(names)), 63)
         self.assertEqual({preset.name for preset in found if preset.is_of_volumes},
                          {"InkedSmoke", "FlatSmoke", "OilSmoke", "Fire", "Shimmer", "WashedSmoke", "ReliefSmoke",
                           "EngravedSmoke", "HatchedSmoke", "DottedSmoke", "RibbonSmoke", "PaperSmoke", "CrystalSmoke",
@@ -456,6 +456,7 @@ class PresetTest(unittest.TestCase):
         self.assertEqual([preset.name for preset in marked],
                          ["Engraved", "Woodcut", "Inked", "PenHatched", "CharcoalHatched", "Stippled", "Scratchboard",
                           "OilPainting", "GouachePainting", "PosterPaint", "TintedDrawing",
+                          "DivisionistPainting", "FourPigments", "KnifePainting",
                           "CutPaper", "PaperCollage", "PaperTheatre"])
         self.assertEqual({preset.group for preset in marked}, {"Marks on surfaces", "Painted surfaces", "Cut paper"})
         brush = next(preset for preset in found if preset.name == "BrushPen")

@@ -7,6 +7,7 @@
 #include <pxr/pxr.h>
 #include <pxr/base/gf/matrix4d.h>
 #include <pxr/base/gf/rect2i.h>
+#include <pxr/base/gf/vec2f.h>
 #include <pxr/base/gf/vec3d.h>
 #include <pxr/base/tf/token.h>
 #include <pxr/usd/sdf/path.h>
@@ -175,6 +176,15 @@ struct Settings
     MotionSettings motion;
     // Towards the light that the marks on surfaces go by, in the world. Without it that is the light of paint.
     std::optional<pxr::GfVec3d> markLight;
+    // How much of the picture is left without paint, from 0 for none to 1 for nearly all. It is finished around a place, which
+    // is a part of its width and of its height, from the lower left: further out there are only the widest strokes, and then none.
+    float unfinished = 0.0f;
+    pxr::GfVec2f paintFocus{0.5f, 0.5f};
+    // The files of a painted frame, and of its key: see paintOver.h. Without both of them nothing is painted over.
+    std::string paintedImage, paintedKey;
+    // The file that the key of the frame goes to, if it is a picture that is rendered for good.
+    std::string writePaintKey;
+    bool isPaintedOver() const { return !paintedImage.empty() && !paintedKey.empty(); }
     // The most mirrors that show lines: the largest ones.
     int mirrors = 8;
     // Whether SVG files have nothing but the lines along which cut paper is cut.

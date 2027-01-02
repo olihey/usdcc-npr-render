@@ -38,7 +38,7 @@ private:
     // Gives them to the corners of the triangles.
     void _PlaceCoordinates(std::vector<GfVec3i> const& corners);
     // Reads where the points are at rest, if there are marks or fur that go by it. False when that is the same as before.
-    bool _SyncRest(HdSceneDelegate* sceneDelegate, HdDirtyBits dirtyBits);
+    bool _SyncRest(HdSceneDelegate* sceneDelegate, HdRenderParam* renderParam, HdDirtyBits dirtyBits);
     // Reads what its points say about fur, if it has any. False when that is the same as before.
     bool _SyncFur(HdSceneDelegate* sceneDelegate, HdDirtyBits dirtyBits);
     // False when it is the same as before.

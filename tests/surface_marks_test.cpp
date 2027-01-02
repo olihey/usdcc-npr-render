@@ -1,6 +1,7 @@
 // Marks on solid surfaces, without Hydra: how much ink there is, where it is, and what stays as it is.
 #include "core/cutPaper.h"
 #include "core/dotPattern.h"
+#include "core/pigments.h"
 #include "core/renderer.h"
 #include "core/scene.h"
 #include "core/surfaceTone.h"
@@ -1827,6 +1828,80 @@ void testRough()
         }
 }
 
+// What paint is laid on with, what it is mixed from, and how far it is finished.
+void testLooks()
+{
+    const SdfPath green("/Green");
+    const GfVec3f own(0.2f, 0.5f, 0.25f);
+    const auto drawn = [&](const MarkEdits& marks, const std::function<void(Frame*)>& edit = {}) {
+        Scene scene;
+        const auto mesh = std::make_shared<Mesh>();
+        mesh->build(sheet(30.0f));
+        Placement placement;
+        placement.instances = {GfMatrix4d(1.0)};
+        placement.styles = {{}};
+        placement.styles[0].marks = marks;
+        placement.instanceStyles = {0};
+        placement.mirror.material = green;
+        scene.setColorMaterial(green, {own, nullptr, ""});
+        scene.setMesh(SdfPath("/Sheet"), mesh, placement);
+        scene.applyEdits();
+        Frame frame = marksOnly(frameOf(300, 300), GfVec3d(0, 0, 1));
+        if (edit)
+            edit(&frame);
+        return draw(&scene, frame);
+    };
+    // How far colors are from their mean.
+    const auto spreadOf = [&](const Image& image) {
+        const GfVec3f mean = meanOf(image, 0.9);
+        double sum = 0.0;
+        for (size_t i = 0; i < image.color.size(); i += 4)
+            sum += double((GfVec3f(&image.color[i]) - mean).GetLength());
+        return sum / double(image.color.size() / 4);
+    };
+    MarkEdits strokes = marked(), touches = marked(), knife = marked();
+    touches.brush = PaintBrush::kTouches;
+    knife.brush = PaintBrush::kKnife;
+    const Image usual = drawn(strokes), touched = drawn(touches), slabs = drawn(knife);
+    check(inkOf(touched) > 0.999 && inkOf(slabs) > 0.999, "touches and slabs leave nothing open");
+    check(spreadOf(touched) > 2.0 * spreadOf(usual), "touches are of purer colors: " + text(spreadOf(touched)) + " and " + text(spreadOf(usual)));
+    const GfVec3f from = meanOf(touched, 0.9), to = meanOf(usual, 0.9);
+    check((from - to).GetLength() < 0.06f, "which are the same one from far away: " + text(double((from - to).GetLength())));
+    check(slabs.color != usual.color, "a knife paints otherwise");
+    touches.variety = 0.0f;
+    check(spreadOf(drawn(touches)) < 0.5 * spreadOf(touched), "without variety they are alike");
+
+    // No blue is on the palette.
+    const std::vector<GfVec3f> few = {GfVec3f(0.9f), GfVec3f(0.5f, 0.04f, 0.02f), GfVec3f(0.01f)};
+    const Pigments pigments(few);
+    for (const GfVec3f& one : few)
+        check((pigments.nearest(one) - one).GetLength() < 0.06f, "a pigment is there as it is");
+    const GfVec3f gray = pigments.nearest(GfVec3f(0.1f, 0.2f, 0.6f));
+    check(gray[2] < 1.3f * gray[0] + 0.02f, "a blue is a gray: " + text(double(gray[0])) + " and " + text(double(gray[2])));
+    const GfVec3f mixed = mixPaint({GfVec3f(0.9f), GfVec3f(0.01f)}, {1.0f, 1.0f});
+    check(mixed[0] < 0.2f, "black is stronger than white: " + text(double(mixed[0])));
+    MarkEdits limited = marked();
+    limited.pigments = few;
+    const GfVec3f mean = meanOf(drawn(limited), 0.9);
+    check(mean[1] < 1.15f * mean[0], "nothing is green without a green on the palette");
+
+    // Left unfinished, it is open at the border and not around its focus.
+    const auto openAt = [](const Image& image, int x, int y) {
+        size_t open = 0;
+        for (int dy = -10; dy <= 10; ++dy)
+            for (int dx = -10; dx <= 10; ++dx)
+                open += inkAt(image, x + dx, y + dy) < 0.5f;
+        return open;
+    };
+    const Image unfinished = drawn(strokes, [](Frame* frame) { frame->settings.unfinished = 0.6f; });
+    check(openAt(unfinished, 150, 150) == 0 && openAt(unfinished, 12, 12) > 400 && openAt(unfinished, 287, 287) > 400, "only its middle is painted");
+    const Image aside = drawn(strokes, [](Frame* frame) {
+        frame->settings.unfinished = 0.6f;
+        frame->settings.paintFocus = GfVec2f(0.1f, 0.1f);
+    });
+    check(openAt(aside, 30, 30) == 0 && openAt(aside, 287, 287) > 400, "or another part of it");
+}
+
 // Paint can have a few colors from shadow to light in place of those of the materials.
 void testColors()
 {
@@ -2173,7 +2248,7 @@ int main(int argc, char** argv)
                                                      {"paint", testPaint}, {"brushes", testBrushes}, {"calm", testCalm},
                                                      {"texture", testTexture},        {"borders", testBorders},
                                                      {"colors", testColors},
-                                                     {"rough", testRough}, {"paper", testPaper}, {"smooth", testSmooth}, {"pile", testPile}, {"cuts", testCuts}};
+                                                     {"rough", testRough}, {"looks", testLooks}, {"paper", testPaper}, {"smooth", testSmooth}, {"pile", testPile}, {"cuts", testCuts}};
     const auto found = argc > 1 ? cases.find(argv[1]) : cases.end();
     if (found == cases.end())
     {
@@ -2185,7 +2260,7 @@ int main(int argc, char** argv)
         kind = SurfaceMarks::kDots;
     if (of == "strokes")
         kind = SurfaceMarks::kHatching;
-    if (of == "paint" || of == "brushes" || of == "calm" || of == "texture" || of == "borders" || of == "colors" || of == "rough")
+    if (of == "paint" || of == "brushes" || of == "calm" || of == "texture" || of == "borders" || of == "colors" || of == "rough" || of == "looks")
         kind = SurfaceMarks::kPaint;
     if (of == "paper" || of == "smooth" || of == "cuts")
         kind = SurfaceMarks::kPaper;

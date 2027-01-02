@@ -79,7 +79,8 @@ SURFACE_TITLES = {styles.SURFACE_MARKS: "Marks", styles.SURFACE_MARKS_PATTERN: "
                   styles.SURFACE_MARKS_FILL: "Fill", styles.SURFACE_MARKS_GAP: "Gap",
                   styles.SURFACE_MARKS_ALONG: "Along", styles.SURFACE_MARKS_AXIS: "Axis",
                   styles.SURFACE_MARKS_MATERIAL: "Material", styles.SURFACE_MARKS_DETAIL: "Detail",
-                  styles.SURFACE_MARKS_COLORS: "Colors",
+                  styles.SURFACE_MARKS_BRUSH: "Brush", styles.SURFACE_MARKS_VARIETY: "Variety",
+                  styles.SURFACE_MARKS_COLORS: "Colors", styles.SURFACE_MARKS_PIGMENTS: "Pigments",
                   styles.SURFACE_MARKS_SHEETS: "Sheets", styles.SURFACE_MARKS_SHADOW: "Sheet shadow",
                   styles.SURFACE_MARKS_CURL: "Curl",
                   styles.SURFACE_MARKS_SHADES: "Shadows"}
@@ -93,6 +94,7 @@ VALUE_NUMBERS = {
     styles.SURFACE_MARKS_SPACING: (2, 400, 1, 2), styles.SURFACE_MARKS_MATERIAL: (0, 1, 0.1, 2),
     styles.SURFACE_MARKS_FILL: (0, 1, 0.05, 2), styles.SURFACE_MARKS_GAP: (0, 50, 0.5, 2),
     styles.SURFACE_MARKS_DETAIL: (0, 1, 0.1, 2), styles.SURFACE_MARKS_SHEETS: (1, 8, 1, 0),
+    styles.SURFACE_MARKS_VARIETY: (0, 2, 0.1, 2),
     styles.SURFACE_MARKS_SHADOW: (0, 100, 1, 1), styles.SURFACE_MARKS_CURL: (0, 1, 0.1, 2),
 }
 # What a value starts with when it is turned on, if the renderer has none, or one that does nothing.
@@ -100,7 +102,9 @@ VALUE_STARTS = {styles.CALM: 9.0, styles.SHADOW: 6.0, styles.LOST: 0.5, styles.M
                  styles.MARKS_LIGHT_COLOR: Gf.Vec3f(0.93, 0.92, 0.88), styles.SURFACE_MARKS: "engraving",
                 styles.SURFACE_MARKS_SHADES: False, styles.SURFACE_MARKS_FILL: 0.4,
                 styles.SURFACE_MARKS_GAP: 3.0, styles.SURFACE_MARKS_ALONG: "curvature",
-                styles.SURFACE_MARKS_COLORS: [(0.03, 0.05, 0.13), (0.45, 0.11, 0.08), (0.85, 0.48, 0.14), (0.95, 0.86, 0.62)]}
+                styles.SURFACE_MARKS_COLORS: [(0.03, 0.05, 0.13), (0.45, 0.11, 0.08), (0.85, 0.48, 0.14), (0.95, 0.86, 0.62)],
+                styles.SURFACE_MARKS_BRUSH: "knife",
+                styles.SURFACE_MARKS_PIGMENTS: [(0.9, 0.88, 0.8), (0.57, 0.3, 0.05), (0.5, 0.035, 0.02), (0.012, 0.012, 0.016)]}
 VALUE_TIPS = {
     styles.COLORS_FROM: "Whether smoke and fire have the colors of the volume's material. Those below are for what it "
                         "does not say, and win over it unless this says The material. Off: they win.",
@@ -147,6 +151,11 @@ VALUE_TIPS = {
     styles.SURFACE_MARKS_DETAIL: "Of paint: how much the smaller brushes do. With 0 there is only the widest one.",
     styles.SURFACE_MARKS_COLORS: "Of paint and paper: the colors from shadow to light, in place of that of the material. Off: what the prims "
                                  "above say, or else the material's.",
+    styles.SURFACE_MARKS_BRUSH: "Of paint: strokes along the form, touches of pure colors that mix in the eye, or the broad slabs "
+                                "of a palette knife.",
+    styles.SURFACE_MARKS_VARIETY: "Of paint: how much one stroke differs from the next in its color, or how pure the colors of touches are.",
+    styles.SURFACE_MARKS_PIGMENTS: "Of paint: the colors on the palette. All others are mixed from them. Off: what the prims above say, or else "
+                                   "any color.",
     styles.SURFACE_MARKS_SHEETS: "Of paper: how many tones an object has, one sheet for each. Colors have their own number of them.",
     styles.SURFACE_MARKS_SHADOW: "Of paper: how far each sheet throws a shadow on those below it, in pixels.",
     styles.SURFACE_MARKS_CURL: "Of paper: how much the edges bend up.",
@@ -519,6 +528,9 @@ class StylePanel(QtWidgets.QWidget):
         self.paint_colors = _Swatches("Paint", "Color of Paint", "One more color, lighter than the last.", "Takes the lightest color away.",
                                       lambda colors: self._set_prim_value(styles.SURFACE_MARKS_COLORS, colors), False)
         self.value_editors[styles.SURFACE_MARKS_COLORS] = self.paint_colors
+        self.pigments = _Swatches("Pigment", "Color of Pigment", "One more pigment.", "Takes the last pigment away.",
+                                  lambda colors: self._set_prim_value(styles.SURFACE_MARKS_PIGMENTS, colors), False)
+        self.value_editors[styles.SURFACE_MARKS_PIGMENTS] = self.pigments
         self.value_editors[styles.SURFACE_MARKS_SHADES] = self.shades_box
         self._add_value_rows(grid, 0, SURFACE_TITLES)
         # What counts only where there are marks. Whether something throws shadows also counts where there are none.
@@ -903,7 +915,7 @@ class StylePanel(QtWidgets.QWidget):
             self._values_animated |= animated
 
     def _show_prim_value(self, name: str, value) -> None:
-        if name in CUTS_OF or name == styles.SURFACE_MARKS_COLORS:
+        if name in CUTS_OF or name in (styles.SURFACE_MARKS_COLORS, styles.SURFACE_MARKS_PIGMENTS):
             self.value_editors[name].show_colors(value)
         elif name == styles.CUTS:
             self.cuts_edit.setText(styles.format_dashes(value))

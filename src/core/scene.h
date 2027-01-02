@@ -10,6 +10,7 @@
 #include "core/intersection.h"
 #include "core/mesh.h"
 #include "core/mirror.h"
+#include "core/paintOver.h"
 #include "core/places.h"
 #include "core/strands.h"
 #include "core/volume.h"
@@ -282,6 +283,8 @@ public:
     const std::vector<StrandsInstance>& strands() const { return _strandInstances; }
     // Of the strokes on them. Only for the thread that draws the scene.
     PlaceBook& places() { return _places; }
+    // The painted frame that others follow. Only for the thread that draws the scene.
+    PaintingCache& paintings() { return _paintings; }
     // Of the lines that follow the form of its meshes. Only for the thread that draws the scene.
     CurvatureCache& curvatures() const { return _curvatures; }
     // The same of the locks of long hair, for hairFlow.cpp, which makes them. Null at first.
@@ -399,6 +402,7 @@ private:
     std::map<pxr::SdfPath, StrandsEntry> _strandEdits, _strands;
     std::vector<StrandsInstance> _strandInstances;
     PlaceBook _places;
+    PaintingCache _paintings;
     mutable CurvatureCache _curvatures;
     mutable std::shared_ptr<LockForms> _lockForms;
     std::map<pxr::SdfPath, Entry> _meshes;

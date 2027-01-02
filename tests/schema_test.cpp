@@ -301,6 +301,9 @@ void testDefaults()
               fallback("LineMarksAPI", "npr:marks:spacing") == VtValue(usdcc_npr::kUsualMarkSpacing) &&
               fallback("LineMarksAPI", "npr:marks:axis") == VtValue(usdcc_npr::kUsualMarkAxis) &&
               fallback("LineMarksAPI", "npr:marks:along") == VtValue(TfToken("planes")) &&
+              fallback("LineMarksAPI", "npr:marks:brush") == VtValue(_style->strokes) &&
+              fallback("LineMarksAPI", "npr:marks:variety") == VtValue(usdcc_npr::kUsualMarkVariety) &&
+              fallback("LineMarksAPI", "npr:marks:pigments") == VtValue(VtVec3fArray()) &&
               fallback("LineMarksAPI", "npr:marks:shades") == VtValue(true) &&
               fallback("LineMarksAPI", "npr:marks:material") == VtValue(usdcc_npr::kUsualMarkMaterial) &&
               fallback("LineMarksAPI", "npr:marks:fill") == VtValue(0.0f) &&
@@ -351,6 +354,11 @@ void testDefaults()
             {
                 const GfVec3f c = said.UncheckedGet<GfVec3f>();
                 said = TfStringPrintf("%g %g %g", c[0], c[1], c[2]);
+            }
+            if (said.IsHolding<GfVec2f>())
+            {
+                const GfVec2f place = said.UncheckedGet<GfVec2f>();
+                said = TfStringPrintf("%g %g", place[0], place[1]);
             }
             check(TfStringify(said) == TfStringify(found->second),
                   name + ": " + text(said) + ", and the host's " + text(found->second));

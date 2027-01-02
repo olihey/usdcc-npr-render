@@ -207,6 +207,16 @@ void testEdits()
     changes(prim, "npr:marks", SdfValueTypeNames->Token, TfToken("paint"));
     changes(prim, "npr:marks:detail", SdfValueTypeNames->Float, 0.0f);
     changes(prim, "npr:marks:detail", SdfValueTypeNames->Float, 1.0f);
+    changes(prim, "npr:marks:brush", SdfValueTypeNames->Token, TfToken("touches"));
+    changes(prim, "npr:marks:variety", SdfValueTypeNames->Float, 0.0f);
+    changes(prim, "npr:marks:brush", SdfValueTypeNames->Token, TfToken("knife"));
+    changes(prim, "npr:marks:pigments", SdfValueTypeNames->Color3fArray, VtVec3fArray{GfVec3f(0.5f, 0, 0), GfVec3f(0, 0.5f, 0)});
+    changes(prim, "npr:marks:pigments", SdfValueTypeNames->Color3fArray, VtVec3fArray());
+    changes(prim, "npr:marks:brush", SdfValueTypeNames->Token, TfToken("strokes"));
+    changes(settings, "npr:paint:unfinished", SdfValueTypeNames->Float, 0.6f);
+    changes(settings, "npr:paint:focus", SdfValueTypeNames->Float2, GfVec2f(0.3f, 0.7f));
+    settings.RemoveProperty(TfToken("npr:paint:unfinished"));
+    settings.RemoveProperty(TfToken("npr:paint:focus"));
     changes(prim, "npr:marks:colors", SdfValueTypeNames->Color3fArray, VtVec3fArray{GfVec3f(0.5f, 0, 0), GfVec3f(0, 0.5f, 0)});
     changes(prim, "npr:marks:colors", SdfValueTypeNames->Color3fArray, VtVec3fArray());
     changes(prim, "npr:marks", SdfValueTypeNames->Token, TfToken("paper"));
@@ -246,6 +256,8 @@ void testEdits()
     };
     isIgnored(prim, "npr:marks:pattern", SdfValueTypeNames->Token, TfToken("knitted"), true);
     isIgnored(prim, "npr:marks:tone", SdfValueTypeNames->Token, TfToken("loud"), true);
+    isIgnored(prim, "npr:marks:brush", SdfValueTypeNames->Token, TfToken("broom"), true);
+    isIgnored(settings, "npr:paintOver:image", SdfValueTypeNames->Asset, SdfAssetPath("nothing.png"), false);
     isIgnored(prim, "npr:marks:along", SdfValueTypeNames->Token, TfToken("rails"), true);
     isIgnored(prim, "npr:marks:axis", SdfValueTypeNames->Vector3f, GfVec3f(0.0f), true);
     isIgnored(prim, "npr:marks:spacing", SdfValueTypeNames->Float, std::numeric_limits<float>::quiet_NaN(), false);
@@ -292,7 +304,7 @@ void testLooks()
             seen.emplace_back(name, result);
         }
     }
-    check(seen.size() == 14, std::to_string(seen.size()) + " of them");
+    check(seen.size() == 17, std::to_string(seen.size()) + " of them");
     const std::string text = said.take();
     check(text.empty(), "nothing was said: " + text);
 }

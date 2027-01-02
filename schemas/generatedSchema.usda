@@ -457,6 +457,14 @@ class "LineMarksAPI" (
         displayName = "Marks Axis"
         doc = "The direction across the planes that cut the lines out of a surface, in the space of the object."
     )
+    token npr:marks:brush = "strokes" (
+        allowedTokens = ["strokes", "touches", "knife"]
+        customData = {
+            string userDocBrief = "What paint is laid on with: strokes of a brush along the form, touches with the tip of a small one, each of a purer color than all of them make together for the eye, or a palette knife, which leaves broad straight slabs with a ridge."
+        }
+        displayName = "Marks Brush"
+        doc = "What paint is laid on with: strokes of a brush along the form, touches with the tip of a small one, each of a purer color than all of them make together for the eye, or a palette knife, which leaves broad straight slabs with a ridge."
+    )
     color3f[] npr:marks:colors = [] (
         customData = {
             string userDocBrief = "Of paint and paper: the colors from shadow to light, in place of that of the material, at most 8."
@@ -507,6 +515,13 @@ class "LineMarksAPI" (
         displayName = "Marks Pattern"
         doc = "Crossed engraving and hatching have a second set of lines where it is dark."
     )
+    color3f[] npr:marks:pigments = [] (
+        customData = {
+            string userDocBrief = "The colors that are on the palette, at most 8."
+        }
+        displayName = "Marks Pigments"
+        doc = "The colors that are on the palette, at most 8. All colors of the paint are mixed from no more than three of them, and are as close to what they should be as such a mix gets. With none of them there is any color."
+    )
     bool npr:marks:shades = 1 (
         customData = {
             string userDocBrief = "Whether the prim throws shadows on what has marks."
@@ -549,6 +564,13 @@ class "LineMarksAPI" (
         }
         displayName = "Marks Tone"
         doc = "Where marks are widest: in the shadow, or in the light, for a pale pen on a dark ground."
+    )
+    float npr:marks:variety = 1 (
+        customData = {
+            string userDocBrief = "How much one stroke of paint differs from the next in its color, from 0 for not at all to 2."
+        }
+        displayName = "Marks Variety"
+        doc = "How much one stroke of paint differs from the next in its color, from 0 for not at all to 2. For touches it is how pure their colors are."
     )
 }
 
@@ -1095,12 +1117,47 @@ class "LineSettingsAPI" (
         displayName = "Outline Width"
         doc = "Pixels at the reference height, of the lines where a surface turns away from the camera. 0 is the width of all lines."
     )
+    float2 npr:paint:focus = (0.5, 0.5) (
+        customData = {
+            string userDocBrief = "Where a picture that is left unfinished is finished: how far across and up that is, as parts of its width and its height."
+        }
+        displayName = "Finished Around"
+        doc = "Where a picture that is left unfinished is finished: how far across and up that is, as parts of its width and its height."
+    )
     float npr:paint:roughAfter = 80 (
         customData = {
             string userDocBrief = "Milliseconds."
         }
         displayName = "Rough Paint After"
         doc = "Milliseconds. If a picture with painted surfaces takes longer than this, a viewport shows a rough one first: half as fine, and without the smallest brush. So paint goes along with a camera that moves. 0 always shows one, and -1 never. Final renders have none."
+    )
+    float npr:paint:unfinished = 0 (
+        customData = {
+            string userDocBrief = "How much of the picture is left without paint, from 0 for none to 1 for nearly all."
+        }
+        displayName = "Left Unfinished"
+        doc = "How much of the picture is left without paint, from 0 for none to 1 for nearly all. It is finished around npr:paint:focus. Further out there are only the widest strokes, and then the bare ground with the lines on it."
+    )
+    asset npr:paintOver:image (
+        customData = {
+            string userDocBrief = "The picture of one frame that someone has painted over."
+        }
+        displayName = "Painted Frame"
+        doc = "The picture of one frame that someone has painted over. All other frames follow it: what is painted on an object stays there. It needs npr:paintOver:key, and has the size of the frame."
+    )
+    asset npr:paintOver:key (
+        customData = {
+            string userDocBrief = "What was seen at each pixel of the painted frame, as npr:paintOver:writeKey has written it."
+        }
+        displayName = "Key of the Painted Frame"
+        doc = "What was seen at each pixel of the painted frame, as npr:paintOver:writeKey has written it. tools/paint_over.py makes both files."
+    )
+    string npr:paintOver:writeKey = "" (
+        customData = {
+            string userDocBrief = "Where the key of a frame goes that is rendered for good, for someone to paint over its picture."
+        }
+        displayName = "File for a Key"
+        doc = "Where the key of a frame goes that is rendered for good, for someone to paint over its picture. Of several frames it is that of the last one."
     )
     bool npr:pickSurfaces = 1 (
         customData = {

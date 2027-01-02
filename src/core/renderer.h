@@ -24,6 +24,7 @@ struct RenderStats
     TuftStats tufts;
     VolumeStats volumes;
     bool isPainted = false;  // whether any surface is
+    std::string paintProblem;  // why no frame is painted over, or its key is not written
     double seconds = 0.0;
 };
 

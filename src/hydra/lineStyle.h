@@ -170,7 +170,13 @@ TF_DECLARE_PUBLIC_TOKENS(HdUsdccNprLineTokens, HDUSDCCNPR_LINE_TOKENS);
     (paper)                           \
     ((marksSheets, "marks:sheets"))   \
     ((marksShadow, "marks:shadow"))   \
-    ((marksCurl, "marks:curl"))
+    ((marksCurl, "marks:curl"))     \
+    ((marksBrush, "marks:brush"))   \
+    ((marksVariety, "marks:variety")) \
+    ((marksPigments, "marks:pigments")) \
+    (strokes)                         \
+    (touches)                         \
+    (knife)
 
 TF_DECLARE_PUBLIC_TOKENS(HdUsdccNprMarksTokens, HDUSDCCNPR_MARKS_TOKENS);
 

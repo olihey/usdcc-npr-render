@@ -156,3 +156,101 @@ def "TintedDrawing" (
         }
     }
 }
+
+def "DivisionistPainting" (
+    doc = "Small touches of pure colors side by side, which mix in the eye, as Seurat and Signac painted. Best seen from some way off."
+)
+{
+    token npr:marks = "paint"
+    token npr:marks:brush = "touches"
+    token npr:marks:along = "curvature"
+    float npr:marks:spacing = 7
+    rel npr:marks:style = <LineStyles/Paint>
+    rel npr:style = <LineStyles/NoLine>
+
+    def Scope "LineStyles"
+    {
+        def LineStyle "Paint"
+        {
+            token npr:medium = "oil"
+            float npr:load = 1.3
+            float npr:bristles = 0.3
+            float npr:relief = 0.7
+            float npr:runOut = 0
+            float npr:mix = 0
+        }
+        def LineStyle "NoLine"
+        {
+            bool npr:show = 0
+        }
+    }
+}
+
+def "FourPigments" (
+    doc = "Oil mixed from no more than white, ochre, vermilion and black, over the lines of a brown drawing. What is blue becomes a cool gray. With npr:paint:unfinished on the RenderSettings, and a paper in the color of bare canvas, it is left unfinished."
+)
+{
+    token npr:marks = "paint"
+    token npr:marks:along = "curvature"
+    float npr:marks:spacing = 7
+    color3f[] npr:marks:pigments = [(0.9, 0.88, 0.8), (0.57, 0.3, 0.05), (0.5, 0.035, 0.02), (0.012, 0.012, 0.016)]
+    rel npr:marks:style = <LineStyles/Paint>
+    rel npr:style = <LineStyles/Drawing>
+
+    def Scope "LineStyles"
+    {
+        def LineStyle "Paint"
+        {
+            token npr:medium = "oil"
+            float npr:bristles = 0.6
+            float npr:relief = 0.9
+            float npr:runOut = 0.3
+            float npr:mix = 0.25
+        }
+        def LineStyle "Drawing"
+        {
+            token npr:medium = "ink"
+            bool npr:show = 1
+            color3f npr:color = (0.07, 0.024, 0.01)
+            float npr:width = 5
+            float npr:referenceHeight = 1080
+            float npr:taper = 10
+            float npr:extend = 3
+            float npr:breakAngle = 50
+            float npr:pressure = 0.5
+            float npr:wobble = 0.5
+            float npr:wobbleLength = 60
+        }
+    }
+}
+
+def "KnifePainting" (
+    doc = "Broad slabs of thick paint from a palette knife, each with a ridge where it was lifted, and no lines."
+)
+{
+    token npr:marks = "paint"
+    token npr:marks:brush = "knife"
+    token npr:marks:along = "curvature"
+    float npr:marks:spacing = 11
+    float npr:marks:detail = 0.4
+    float npr:marks:variety = 1.3
+    rel npr:marks:style = <LineStyles/Paint>
+    rel npr:style = <LineStyles/NoLine>
+
+    def Scope "LineStyles"
+    {
+        def LineStyle "Paint"
+        {
+            token npr:medium = "oil"
+            float npr:bristles = 0.5
+            float npr:relief = 1
+            float npr:gloss = 0.2
+            float npr:runOut = 0.35
+            float npr:mix = 0.5
+        }
+        def LineStyle "NoLine"
+        {
+            bool npr:show = 0
+        }
+    }
+}

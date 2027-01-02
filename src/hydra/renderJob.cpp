@@ -376,6 +376,9 @@ void HdUsdccNprRenderJob::Run(HdRenderThread* renderThread)
         if (!stats.volumes.problem.empty() && stats.volumes.problem != _volumeProblem)
             TF_WARN("usdcc NPR: %s", stats.volumes.problem.c_str());
         _volumeProblem = stats.volumes.problem;
+        if (!stats.paintProblem.empty() && stats.paintProblem != _paintProblem)
+            TF_WARN("usdcc NPR: %s", stats.paintProblem.c_str());
+        _paintProblem = stats.paintProblem;
         std::lock_guard<std::mutex> lock(_statsMutex);
         _stats = stats;
         return true;

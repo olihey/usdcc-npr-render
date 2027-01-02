@@ -510,11 +510,12 @@ bool HdUsdccNprMesh::_SyncCoordinates(HdSceneDelegate* sceneDelegate, HdRenderPa
     return !isEqual;
 }
 
-bool HdUsdccNprMesh::_SyncRest(HdSceneDelegate* sceneDelegate, HdDirtyBits dirtyBits)
+bool HdUsdccNprMesh::_SyncRest(HdSceneDelegate* sceneDelegate, HdRenderParam* renderParam, HdDirtyBits dirtyBits)
 {
     SdfPath const& id = GetId();
     // Something round only gets larger or smaller.
-    const bool isWanted = (_hasMarks || _hasFur) && !_shape;
+    const bool isShown = static_cast<HdUsdccNprRenderParam*>(renderParam)->IsRestShown();
+    const bool isWanted = (_hasMarks || _hasFur || isShown) && !_shape;
     if (isWanted == _isRestRead && !(isWanted && (HdChangeTracker::IsTopologyDirty(dirtyBits, id) ||
                                                   HdChangeTracker::IsPrimvarDirty(dirtyBits, id, HdTokens->points) ||
                                                   HdChangeTracker::IsPrimvarDirty(dirtyBits, id, _tokens->Pref) ||
@@ -527,7 +528,7 @@ bool HdUsdccNprMesh::_SyncRest(HdSceneDelegate* sceneDelegate, HdDirtyBits dirty
         const bool wasMissed = _isRestMissed;
         rest = HdUsdccNprReadRest(sceneDelegate->GetRenderIndex(), id, _input.points, &_isRestMissed);
         if (_isRestMissed && !wasMissed)
-            TF_WARN("usdcc NPR: the marks or the fur on <%s> do not stay in place while it changes its shape: its faces "
+            TF_WARN("usdcc NPR: the marks, the fur or the painting on <%s> do not stay in place while it changes its shape: its faces "
                     "change, and it has no primvar Pref or rest with its points at rest", id.GetText());
     }
     if (rest == _input.points)
@@ -709,7 +710,7 @@ void HdUsdccNprMesh::_SyncGeometry(HdSceneDelegate* sceneDelegate, HdRenderParam
     }
     if (_SyncCoordinates(sceneDelegate, renderParam, dirtyBits))
         hasChanged = true;
-    if (_SyncRest(sceneDelegate, dirtyBits))
+    if (_SyncRest(sceneDelegate, renderParam, dirtyBits))
         hasChanged = true;
     if (_SyncFur(sceneDelegate, dirtyBits))
         hasChanged = true;

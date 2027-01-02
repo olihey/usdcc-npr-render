@@ -49,7 +49,7 @@ std::array<float, 11> mediumOf(const LineStyle& s)
     case Medium::kAirbrush: return {6.0f, s.spray.load, s.spray.softness, s.spray.speckle};
     case Medium::kOil:
         return {2.0f,  o.load, o.runOut,      o.bristles,    o.relief,
-                o.gloss, o.mix,  o.mixColor[0], o.mixColor[1], o.mixColor[2]};
+                o.gloss, o.mix,  o.mixColor[0], o.mixColor[1], o.mixColor[2], o.isKnife ? 1.0f : 0.0f};
     case Medium::kWatercolor: return {3.0f, w.load, w.runOut, w.granulation, w.wetInWet ? 1.0f : 0.0f, w.bristles};
     }
     return {};
@@ -200,6 +200,9 @@ MarkEdits MarkEdits::over(const MarkEdits& above) const
     complete(&result.detail, above.detail);
     complete(&result.gap, above.gap);
     complete(&result.colors, above.colors);
+    complete(&result.brush, above.brush);
+    complete(&result.variety, above.variety);
+    complete(&result.pigments, above.pigments);
     complete(&result.sheets, above.sheets);
     complete(&result.shadow, above.shadow);
     complete(&result.curl, above.curl);
@@ -214,15 +217,18 @@ bool MarkEdits::operator<(const MarkEdits& other) const
         std::optional<std::array<float, 3>> axis;
         if (m.axis)
             axis = {(*m.axis)[0], (*m.axis)[1], (*m.axis)[2]};
-        std::optional<std::vector<float>> numbers;
-        if (m.colors)
-        {
+        const auto numbersOf = [](const std::optional<std::vector<GfVec3f>>& colors) {
+            std::optional<std::vector<float>> numbers;
+            if (!colors)
+                return numbers;
             numbers.emplace();
-            for (const GfVec3f& one : *m.colors)
+            for (const GfVec3f& one : *colors)
                 numbers->insert(numbers->end(), one.data(), one.data() + 3);
-        }
+            return numbers;
+        };
         return std::make_tuple(m.marks, m.isCrossed, m.isOfLight, m.spacing, axis, m.along, m.shades, m.material, m.fill,
-                               m.detail, m.gap, m.sheets, m.shadow, m.curl, numbers);
+                               m.detail, m.gap, m.sheets, m.shadow, m.curl, numbersOf(m.colors), m.brush, m.variety,
+                               numbersOf(m.pigments));
     };
     if (style != other.style)
         return SdfPath::FastLessThan()(style, other.style);

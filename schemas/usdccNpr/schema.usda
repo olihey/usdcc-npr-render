@@ -338,6 +338,19 @@ class "LineMarksAPI" (
         displayName = "Marks Colors"
         doc = "Of paint and paper: the colors from shadow to light, in place of that of the material, at most 8. Each has as much of the light as the others. With none of them it is the material's. Paper has as many sheets as colors."
     )
+    token npr:marks:brush = "strokes" (
+        displayName = "Marks Brush"
+        allowedTokens = ["strokes", "touches", "knife"]
+        doc = "What paint is laid on with: strokes of a brush along the form, touches with the tip of a small one, each of a purer color than all of them make together for the eye, or a palette knife, which leaves broad straight slabs with a ridge."
+    )
+    float npr:marks:variety = 1 (
+        displayName = "Marks Variety"
+        doc = "How much one stroke of paint differs from the next in its color, from 0 for not at all to 2. For touches it is how pure their colors are."
+    )
+    color3f[] npr:marks:pigments = [] (
+        displayName = "Marks Pigments"
+        doc = "The colors that are on the palette, at most 8. All colors of the paint are mixed from no more than three of them, and are as close to what they should be as such a mix gets. With none of them there is any color."
+    )
     int npr:marks:sheets = 3 (
         displayName = "Marks Sheets"
         doc = "Of paper: how many tones an object has, and so how many sheets lie on each other, from 1 to 8. npr:marks:colors has its own number of them."
@@ -641,6 +654,26 @@ class "LineSettingsAPI" (
     )
     float npr:preview:curveTolerance = 3 (
         doc = "Pixels of the picture that a curved surface may be off in a preview, where npr:curveTolerance does not allow more. Larger is faster, most of all close to a mesh that bends."
+    )
+    float npr:paint:unfinished = 0 (
+        displayName = "Left Unfinished"
+        doc = "How much of the picture is left without paint, from 0 for none to 1 for nearly all. It is finished around npr:paint:focus. Further out there are only the widest strokes, and then the bare ground with the lines on it."
+    )
+    float2 npr:paint:focus = (0.5, 0.5) (
+        displayName = "Finished Around"
+        doc = "Where a picture that is left unfinished is finished: how far across and up that is, as parts of its width and its height."
+    )
+    asset npr:paintOver:image (
+        displayName = "Painted Frame"
+        doc = "The picture of one frame that someone has painted over. All other frames follow it: what is painted on an object stays there. It needs npr:paintOver:key, and has the size of the frame."
+    )
+    asset npr:paintOver:key (
+        displayName = "Key of the Painted Frame"
+        doc = "What was seen at each pixel of the painted frame, as npr:paintOver:writeKey has written it. tools/paint_over.py makes both files."
+    )
+    string npr:paintOver:writeKey = "" (
+        displayName = "File for a Key"
+        doc = "Where the key of a frame goes that is rendered for good, for someone to paint over its picture. Of several frames it is that of the last one."
     )
     float npr:paint:roughAfter = 80 (
         displayName = "Rough Paint After"
